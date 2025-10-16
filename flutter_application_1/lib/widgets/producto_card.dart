@@ -1,28 +1,27 @@
 import 'package:flutter/material.dart';
+import 'package:pandelicia/models/producto_model.dart';
+import 'package:pandelicia/providers/cart_provider.dart';
+import 'package:provider/provider.dart';
 import '../utils/drive_helper.dart';
 
 class ProductoCard extends StatelessWidget {
-  final String nombre;
-  final String descripcion;
-  final double precio;
-  final String? imageUrl;
+  final Producto producto;
 
-  const ProductoCard({
-    super.key,
-    required this.nombre,
-    required this.descripcion,
-    required this.precio,
-    this.imageUrl,
-  });
+  const ProductoCard({super.key, required this.producto});
 
   @override
   Widget build(BuildContext context) {
+    // Obtenemos la instancia del CartProvider. Usamos 'listen: false' porque
+    // solo vamos a llamar a un método y no necesitamos que este widget se redibuje
+    // cuando cambie el estado del carrito.
+    final cart = Provider.of<CartProvider>(context, listen: false);
+
     String? finalImageUrl;
-    if (imageUrl != null && imageUrl!.isNotEmpty) {
-      if (imageUrl!.contains('drive.google.com')) {
-        finalImageUrl = convertirEnlaceDriveADirecto(imageUrl!);
+    if (producto.imageUrl != null && producto.imageUrl!.isNotEmpty) {
+      if (producto.imageUrl!.contains('drive.google.com')) {
+        finalImageUrl = convertirEnlaceDriveADirecto(producto.imageUrl!);
       } else {
-        finalImageUrl = imageUrl;
+        finalImageUrl = producto.imageUrl;
       }
     }
 
@@ -51,21 +50,6 @@ class ProductoCard extends StatelessWidget {
                     height: 200,
                     width: double.infinity,
                     fit: BoxFit.cover,
-                    loadingBuilder: (context, child, loadingProgress) {
-                      if (loadingProgress == null) return child;
-                      return Container(
-                        height: 200,
-                        color: const Color(0xFFF4F1ED),
-                        child: const Center(child: CircularProgressIndicator()),
-                      );
-                    },
-                    errorBuilder: (context, error, stackTrace) {
-                      return Container(
-                        height: 200,
-                        color: const Color(0xFFF4F1ED),
-                        child: const Icon(Icons.bakery_dining_outlined, size: 50, color: Colors.grey),
-                      );
-                    },
                   )
                 : Container(
                     height: 200,
@@ -78,15 +62,22 @@ class ProductoCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(nombre, style: Theme.of(context).textTheme.titleLarge),
+                Text(producto.nombre, style: Theme.of(context).textTheme.titleLarge?.copyWith(fontSize: 24)),
+                const SizedBox(height: 4),
+                Text(producto.categoria, style: TextStyle(color: Colors.grey[600], fontStyle: FontStyle.italic)),
                 const SizedBox(height: 8),
-                Text(descripcion, style: Theme.of(context).textTheme.bodyMedium, maxLines: 2, overflow: TextOverflow.ellipsis,),
+                Text(
+                  producto.descripcion, 
+                  style: Theme.of(context).textTheme.bodyMedium, 
+                  maxLines: 2, 
+                  overflow: TextOverflow.ellipsis,
+                ),
                 const SizedBox(height: 16),
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
-                      'S/ ${precio.toStringAsFixed(2)}',
+                      'S/ ${producto.precio.toStringAsFixed(2)}',
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -102,7 +93,20 @@ class ProductoCard extends StatelessWidget {
                         ),
                         padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                       ),
-                      onPressed: () {},
+                      // --- LÓGICA AGREGADA AQUÍ ---
+                      onPressed: () {
+                        // 1. Llamamos al método addItem del provider para agregar el producto.
+                        cart.addItem(producto);
+
+                        // 2. Mostramos una notificación (SnackBar) para dar feedback al usuario.
+                        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('${producto.nombre} agregado al carrito.'),
+                            duration: const Duration(seconds: 2),
+                          ),
+                        );
+                      },
                       child: const Text('AGREGAR'),
                     ),
                   ],
@@ -115,3 +119,4 @@ class ProductoCard extends StatelessWidget {
     );
   }
 }
+

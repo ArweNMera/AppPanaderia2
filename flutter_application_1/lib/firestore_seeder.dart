@@ -18,7 +18,7 @@ const firebaseOptions = FirebaseOptions(
 final List<String> googleDriveImageLinks = [
   "https://drive.google.com/file/d/1qHZZst_3_Xv9w32IHMIsoSiH1VsiJ-8o/view?usp=sharing",
   "https://drive.google.com/file/d/1cMfOLzHTYyDh8nOed-BPoWqas3MXulAJ/view?usp=sharing",
-  // ... Pega aquí los enlaces para tus 50 imágenes
+
 ];
 
 // --- LISTA DE PRODUCTOS DE EJEMPLO (la misma de antes) ---
