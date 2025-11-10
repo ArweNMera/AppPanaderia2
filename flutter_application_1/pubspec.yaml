@@ -13,6 +13,7 @@ dependencies:
   # Firebase
   firebase_core: ^2.27.0
   cloud_firestore: ^4.15.8
+  firebase_auth: ^4.17.8
   
   # State Management
   provider: ^6.1.2
@@ -20,14 +21,24 @@ dependencies:
   # UI Helpers
   badges: ^3.1.2
   intl: ^0.18.1
+  shimmer: ^3.0.0
+  flutter_rating_bar: ^4.0.1
+  geolocator: ^11.0.0
+  geocoding: ^3.0.0
+  url_launcher: ^6.2.6
+  timeline_tile: ^2.0.0
+
+  # --- PAQUETES AÑADIDOS PARA GEOLOCALIZACIÓN TIPO TINDER ---
+  google_maps_flutter: ^2.6.1
+  geoflutterfire2: ^2.3.15
+  flutter_polyline_points: ^3.1.0
 
   cupertino_icons: ^1.0.2
 
 dev_dependencies:
-  flutter_test:
+  flutter_test: 
     sdk: flutter
   flutter_lints: ^3.0.0
 
 flutter:
   uses-material-design: true
-

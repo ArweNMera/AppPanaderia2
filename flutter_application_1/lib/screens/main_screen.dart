@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import 'package:pandelicia/providers/cart_provider.dart';
+import 'package:pandelicia/providers/auth_provider.dart';
 import 'package:provider/provider.dart';
-import 'package:badges/badges.dart' as badges;
+// Importamos los tabs que SÍ se usarán
 import 'tabs/catalogo_tab.dart';
 import 'tabs/gestionar_tab.dart';
-import 'cart_screen.dart'; // Importamos la pantalla del carrito
+import 'tabs/perfil_tab.dart';
+// Ya NO importamos cart_screen.dart, badges, o cart_provider.dart
 
 class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
@@ -16,57 +17,56 @@ class MainScreen extends StatefulWidget {
 class _MainScreenState extends State<MainScreen> {
   int _selectedIndex = 0;
 
-  // --- CAMBIO APLICADO AQUÍ ---
-  // Agregamos la pantalla del carrito a nuestra lista de páginas.
-  static const List<Widget> _pages = <Widget>[
-    CatalogoTab(),
-    CartScreen(), // Nueva pantalla del carrito en el medio
-    GestionarTab(),
-  ];
-
-  void _onItemTapped(int index) {
-    setState(() {
-      _selectedIndex = index;
-    });
-  }
-
   @override
   Widget build(BuildContext context) {
+    final authProvider = Provider.of<AuthProvider>(context);
+
+    // --- PÁGINAS ACTUALIZADAS ---
+    // Se eliminó 'const CartScreen()' de esta lista.
+    final List<Widget> pages = [
+      const CatalogoTab(), // El catálogo ahora contiene el ícono del carrito
+      if (authProvider.isAdmin) const GestionarTab(),
+      const PerfilTab(),
+    ];
+
+    // --- ÍTEMS DE NAVEGACIÓN ACTUALIZADOS ---
+    final List<BottomNavigationBarItem> navItems = [
+      const BottomNavigationBarItem(
+        icon: Icon(Icons.store),
+        label: 'Catálogo',
+      ),
+      // Se eliminó el BottomNavigationBarItem del carrito.
+      if (authProvider.isAdmin)
+        const BottomNavigationBarItem(
+          icon: Icon(Icons.settings),
+          label: 'Gestionar',
+        ),
+      const BottomNavigationBarItem(
+        icon: Icon(Icons.person),
+        label: 'Perfil',
+      ),
+    ];
+
+    // Ajuste de seguridad para el índice
+    if (_selectedIndex >= pages.length) {
+      _selectedIndex = 0;
+    }
+
     return Scaffold(
+      // El body se actualiza automáticamente con la página seleccionada
       body: Center(
-        child: _pages.elementAt(_selectedIndex),
+        child: pages.elementAt(_selectedIndex),
       ),
       bottomNavigationBar: BottomNavigationBar(
-        // --- Y TAMBIÉN AQUÍ ---
-        items: <BottomNavigationBarItem>[
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.store),
-            label: 'Catálogo',
-          ),
-          // Nuevo ítem para el carrito de compras
-          BottomNavigationBarItem(
-            icon: Consumer<CartProvider>(
-              builder: (_, cart, ch) => badges.Badge(
-                badgeContent: Text(
-                  cart.itemCount.toString(),
-                  style: const TextStyle(color: Colors.white),
-                ),
-                showBadge: cart.itemCount > 0,
-                child: ch!,
-              ),
-              child: const Icon(Icons.shopping_cart),
-            ),
-            label: 'Carrito',
-          ),
-          const BottomNavigationBarItem(
-            icon: Icon(Icons.settings),
-            label: 'Gestionar',
-          ),
-        ],
+        items: navItems,
         currentIndex: _selectedIndex,
-        onTap: _onItemTapped,
+        type: BottomNavigationBarType.fixed, // Asegura que todos los ítems sean visibles
+        onTap: (index) {
+          setState(() {
+            _selectedIndex = index;
+          });
+        },
       ),
     );
   }
 }
-

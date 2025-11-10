@@ -1,15 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'package:pandelicia/providers/auth_provider.dart';
 import 'package:pandelicia/providers/cart_provider.dart';
 import 'package:provider/provider.dart';
 import 'firebase_options.dart';
-import 'screens/main_screen.dart';
+import 'screens/auth_wrapper.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
-  ); 
+  );
   runApp(const PanDeliciaApp());
 }
 
@@ -18,12 +19,11 @@ class PanDeliciaApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // --- CAMBIO APLICADO AQUÍ ---
-    // Envolvemos toda la aplicación con ChangeNotifierProvider.
-    // Esto hace que la instancia de CartProvider esté disponible
-    // para cualquier widget que esté por debajo en el árbol, como MainScreen.
-    return ChangeNotifierProvider(
-      create: (context) => CartProvider(),
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(create: (context) => AuthProvider()),
+        ChangeNotifierProvider(create: (context) => CartProvider()),
+      ],
       child: MaterialApp(
         title: 'Pan Delicia',
         debugShowCheckedModeBanner: false,
@@ -46,13 +46,19 @@ class PanDeliciaApp extends StatelessWidget {
             ),
           ),
           textTheme: const TextTheme(
-            titleLarge: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Color(0xFF2E2A26)),
-            bodyMedium: TextStyle(fontSize: 16, color: Color(0xFF5A524C)),
+            titleLarge: TextStyle(
+              fontSize: 28,
+              fontWeight: FontWeight.bold,
+              color: Color(0xFF2E2A26),
+            ),
+            bodyMedium: TextStyle(
+              fontSize: 16,
+              color: Color(0xFF5A524C),
+            ),
           ),
         ),
-        home: const MainScreen(),
+        home: const AuthWrapper(),
       ),
     );
   }
 }
-

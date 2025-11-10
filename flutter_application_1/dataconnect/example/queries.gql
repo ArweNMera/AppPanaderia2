@@ -1,0 +1,58 @@
+mutation CreateUser @auth(level: USER) {
+  user_insert(data: {
+    displayName: "New User",
+    email: "newuser@example.com",
+    userType: "customer",
+    createdAt_expr: "request.time",
+    id_expr: "uuidV4()"
+  })
+}
+
+query ListAvailableProducts @auth(level: PUBLIC, insecureReason: "This operation is safe to expose to the public") {
+  products(where: {isAvailable: {eq: true}}) {
+    id
+    name
+    price
+    description
+    imageUrl
+  }
+}
+
+mutation CreateReview($bakeryId: UUID!, $productId: UUID, $comment: String!, $rating: Int!) @auth(level: USER) {
+  review_insert(data: {
+    bakeryId: $bakeryId,
+    productId: $productId,
+    customerId_expr: "auth.uid",
+    comment: $comment,
+    rating: $rating,
+    createdAt_expr: "request.time"
+  })
+}
+
+query GetBakeryDetails($bakeryId: UUID!) @auth(level: PUBLIC, insecureReason: "This operation is safe to expose to the public") {
+  bakery(id: $bakeryId) {
+    id
+    name
+    address
+    openingHours
+    phoneNumber
+    websiteUrl
+    profileImageUrl
+    description
+    products_on_bakery {
+      id
+      name
+      price
+      description
+      imageUrl
+      isAvailable
+    }
+    reviews_on_bakery {
+      id
+      customerId
+      comment
+      rating
+      createdAt
+    }
+  }
+}

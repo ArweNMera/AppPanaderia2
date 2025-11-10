@@ -1,0 +1,67 @@
+type User @table {
+  displayName: String!
+  email: String!
+  userType: String!
+  createdAt: Timestamp!
+  phoneNumber: String
+  address: String
+  profilePictureUrl: String
+}
+
+type Bakery @table {
+  name: String!
+  address: String!
+  phoneNumber: String!
+  openingHours: String!
+  createdAt: Timestamp!
+  owner: User!
+  description: String
+  websiteUrl: String
+  profileImageUrl: String
+}
+
+type Product @table {
+  name: String!
+  price: Float!
+  bakery: Bakery!
+  createdAt: Timestamp!
+  description: String
+  imageUrl: String
+  category: String
+  isAvailable: Boolean
+}
+
+type Order @table {
+  customer: User!
+  bakery: Bakery!
+  orderDate: Timestamp!
+  totalAmount: Float!
+  status: String!
+  orderType: String!
+  createdAt: Timestamp!
+  pickupTime: Timestamp
+  deliveryAddress: String
+  notes: String
+}
+
+type OrderItem @table(key: ["order", "product"]) {
+  order: Order!
+  product: Product!
+  quantity: Int!
+  unitPrice: Float!
+}
+
+type SubscriptionType @table(key: ["customer", "bakery"]) {
+  customer: User!
+  bakery: Bakery!
+  subscribedAt: Timestamp!
+}
+
+type Review @table {
+  customer: User!
+  bakery: Bakery!
+  rating: Int!
+  createdAt: Timestamp!
+  comment: String
+  product: Product
+}
